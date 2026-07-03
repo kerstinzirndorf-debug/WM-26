@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔒 Mission WM 26</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 15%, #1e3a5f 0%, #0c1626 70%);
+    color: #eaf2fa;
+    display: flex; justify-content: center;
+    padding: 18px 14px 40px 14px;
+  }
+  .panel {
+    width: 100%; max-width: 620px;
+    background: linear-gradient(160deg, #2b3949, #17212e);
+    border: 3px solid #4a5c72;
+    border-radius: 22px;
+    padding: 24px 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    height: fit-content;
+  }
+  h1 { font-size: 21px; color: #ffd75e; margin-bottom: 2px; }
+  .sub { font-size: 13px; color: #9db4cc; margin-bottom: 18px; }
+  h2 { font-size: 15px; color: #ffd75e; margin: 18px 0 8px 0; }
+  p { font-size: 14px; line-height: 1.5; margin-bottom: 10px; color: #d7e4f2; }
+  .hinweis { background: rgba(255,215,94,.1); border-left: 4px solid #ffd75e; border-radius: 0 8px 8px 0; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+
+  .frage { background: #0b131e; border: 1.5px solid #3a4a5e; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .frage .ftext { font-size: 14px; margin-bottom: 8px; line-height: 1.4; }
+  .optreihe { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    flex: 1; min-width: 70px;
+    padding: 10px 8px; text-align: center;
+    background: #1c2937; border: 2px solid #3a4a5e; border-radius: 10px;
+    font-size: 14px; font-weight: 600; cursor: pointer; user-select: none;
+    transition: all .15s;
+  }
+  .opt.aktiv { background: #ffd75e; color: #17212e; border-color: #ffd75e; }
+  select, input[type=text], input[type=tel] {
+    width: 100%; padding: 10px; font-size: 15px;
+    background: #1c2937; color: #eaf2fa;
+    border: 2px solid #3a4a5e; border-radius: 10px; outline: none;
+  }
+  select:focus, input:focus { border-color: #ffd75e; }
+  input.gross { font-size: 22px; letter-spacing: 6px; text-align: center; text-transform: uppercase; color: #ffd75e; font-weight: 700; }
+
+  button.check {
+    width: 100%; padding: 14px; margin-top: 12px;
+    font-size: 16px; font-weight: 700; letter-spacing: .5px;
+    color: #17212e; background: linear-gradient(180deg, #ffd75e, #e6b93c);
+    border: none; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255,215,94,.25);
+  }
+  button.check:active { transform: scale(.98); }
+  .meldung { min-height: 24px; margin-top: 10px; font-size: 14px; text-align: center; color: #ff8d8d; font-weight: 600; }
+  .meldung.ok { color: #7ee787; }
+
+  .ziffer-panel {
+    display: none; margin-top: 14px; padding: 18px; text-align: center;
+    background: linear-gradient(160deg, #14351f, #0d2415);
+    border: 2.5px dashed #7ee787; border-radius: 14px;
+    animation: auf .6s ease;
+  }
+  .ziffer-panel.zeigen { display: block; }
+  .ziffer-panel .zt { font-size: 14px; color: #a9dcb4; margin-bottom: 6px; }
+  .ziffer-panel .zz { font-size: 56px; font-weight: 800; color: #7ee787; line-height: 1; }
+  .ziffer-panel .zh { font-size: 12px; color: #a9dcb4; margin-top: 8px; }
+  @keyframes auf { from { opacity: 0; transform: scale(.85);} to { opacity: 1; transform: scale(1);} }
+  .shake { animation: shake .45s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-9px)} 40%{transform:translateX(9px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+
+  .seite { display: none; }
+  .seite.aktiv { display: block; }
+  .zurueck { display: inline-block; margin-top: 18px; font-size: 13px; color: #9db4cc; text-decoration: none; }
+
+  /* Startseite */
+  .menu a {
+    display: block; padding: 15px 16px; margin-bottom: 10px;
+    background: #1c2937; border: 2px solid #3a4a5e; border-radius: 12px;
+    color: #eaf2fa; font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+  .menu a span { color: #ffd75e; }
+  .lehrkraft { margin-top: 22px; font-size: 12px; text-align: center; }
+  .lehrkraft a { color: #7d93ab; }
+
+  /* Tresor */
+  .felder { display: flex; justify-content: center; gap: 10px; margin: 18px 0 6px 0; }
+  .felder input { width: 58px; height: 72px; font-size: 34px; font-weight: 700; text-align: center; color: #ffd75e; background: #0b131e; }
+  .labels { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+  .labels span { width: 58px; font-size: 10px; color: #7d93ab; text-align: center; }
+  #erfolg { display: none; text-align: center; }
+  #erfolg.zeigen { display: block; animation: auf .8s ease; }
+  #erfolg .gross { font-size: 68px; margin: 4px 0; }
+  #erfolg h2 { font-size: 22px; margin-bottom: 10px; }
+  .ticket { margin-top: 14px; padding: 14px; background: repeating-linear-gradient(45deg, #ffd75e, #ffd75e 12px, #f3c94f 12px, #f3c94f 24px); color: #17212e; border-radius: 12px; font-weight: 800; font-size: 16px; border: 2px dashed #17212e; }
+  .konfetti { position: fixed; top: -12px; font-size: 20px; animation: fall linear forwards; pointer-events: none; z-index: 99; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .7; } }
+
+  /* QR-Lehrkraftmodus */
+  #qr-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 14px; }
+  .qr-card { background: white; color: #17212e; border-radius: 12px; padding: 12px; text-align: center; width: 190px; }
+  .qr-card .qrl { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .qr-card img, .qr-card canvas { margin: 0 auto; }
+  @media print {
+    body { background: white; color: black; }
+    .panel { border: none; box-shadow: none; background: white; max-width: 100%; }
+    h1, h2 { color: black; } .sub, p { color: #333; }
+    .no-print { display: none !important; }
+    .qr-card { border: 1.5px dashed #999; }
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+
+  <!-- ============ START ============ -->
+  <div class="seite" id="start">
+    <h1>🔒 Mission WM 26</h1>
+    <div class="sub">Der verschlossene Koffer · Digitale Stationen</div>
+    <p>Lest zuerst den <b>Lesetext auf eurem Arbeitsblatt</b>. Löst dann hier die Aufgaben der Station. Sind alle Antworten richtig, erhaltet ihr eine Ziffer des Geheimcodes!</p>
+    <div class="menu">
+      <a href="#station1"><span>Station 1</span> · Drei Länder, ein Turnier</a>
+      <a href="#station2"><span>Station 2</span> · Ein Turnier – viele Sprachen</a>
+      <a href="#station3"><span>Station 3</span> · Zeitzonen</a>
+      <a href="#station4"><span>Station 4</span> · Turnier der Superlative</a>
+      <a href="#tresor" style="border-color:#ffd75e">🔓 <span>Zum Tresor</span> – alle 4 Ziffern gefunden?</a>
+    </div>
+    <div class="lehrkraft no-print"><a href="#qr">Für Lehrkräfte: QR-Codes für diese Seite erzeugen</a></div>
+  </div>
+
+  <!-- ============ STATION 1 ============ -->
+  <div class="seite" id="station1">
+    <h1>Station 1 · Drei Länder, ein Turnier</h1>
+    <div class="sub">Genaues Lesen: richtig oder falsch?</div>
+    <div class="hinweis">📄 Lest zuerst den Text auf dem Arbeitsblatt zu Station 1. Der Buchstabe hinter jeder Aussage zeigt, in welchem Abschnitt die Antwort steht.</div>
+    <div id="s1-fragen"></div>
+    <button class="check" onclick="pruefeS1()">✔ ANTWORTEN PRÜFEN</button>
+    <div class="meldung" id="s1-meldung"></div>
+    <div class="ziffer-panel" id="s1-ziffer">
+      <div class="zt">⭐ Alles richtig! Eure erste Code-Ziffer:</div>
+      <div class="zz" id="s1-zz"></div>
+      <div class="zh">Tragt sie auf eurer Codeknacker-Karte ein (Feld „Station 1“).</div>
+    </div>
+    <a class="zurueck" href="#start">← zur Übersicht</a>
+  </div>
+
+  <!-- ============ STATION 2 ============ -->
+  <div class="seite" id="station2">
+    <h1>Station 2 · Ein Turnier, viele Sprachen</h1>
+    <div class="sub">Informationen zuordnen &amp; Geheimschrift knacken</div>
+    <div class="hinweis">📄 Lest zuerst den Text auf dem Arbeitsblatt zu Station 2. Dort findet ihr auch die Schlüssel-Tabelle für die Geheimschrift.</div>
+
+    <h2>Auftrag 1: Ordne jedem Land die passende Aussage zu.</h2>
+    <div class="frage"><div class="ftext"><b>USA</b></div>
+      <select id="s2-a"><option value="">– bitte wählen –</option><option value="1">Zwei Amtssprachen: Englisch und Französisch</option><option value="2">68 indigene Sprachgruppen offiziell anerkannt</option><option value="3">Über 40 Millionen sprechen zu Hause Spanisch</option></select></div>
+    <div class="frage"><div class="ftext"><b>Kanada</b></div>
+      <select id="s2-b"><option value="">– bitte wählen –</option><option value="1">Zwei Amtssprachen: Englisch und Französisch</option><option value="2">68 indigene Sprachgruppen offiziell anerkannt</option><option value="3">Über 40 Millionen sprechen zu Hause Spanisch</option></select></div>
+    <div class="frage"><div class="ftext"><b>Mexiko</b></div>
+      <select id="s2-c"><option value="">– bitte wählen –</option><option value="1">Zwei Amtssprachen: Englisch und Französisch</option><option value="2">68 indigene Sprachgruppen offiziell anerkannt</option><option value="3">Über 40 Millionen sprechen zu Hause Spanisch</option></select></div>
+
+    <h2>Auftrag 2: Der geheime Funkspruch</h2>
+    <div class="frage">
+      <div class="ftext" style="font-size:22px; text-align:center; letter-spacing:8px;">★ ● ▲ ■ ♦ ♥ ■ ♣</div>
+      <div class="ftext">Entschlüsselt das Wort mit der Tabelle auf dem Arbeitsblatt und tippt es hier ein:</div>
+      <input type="text" class="gross" id="s2-wort" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <button class="check" onclick="pruefeS2()">✔ ANTWORTEN PRÜFEN</button>
+    <div class="meldung" id="s2-meldung"></div>
+    <div class="ziffer-panel" id="s2-ziffer">
+      <div class="zt">⭐ Funkspruch entschlüsselt! Eure zweite Code-Ziffer:</div>
+      <div class="zz" id="s2-zz"></div>
+      <div class="zh">Übrigens: Die Ziffer ist die Anzahl der Buchstaben eures Lösungswortes. Tragt sie auf der Codeknacker-Karte ein.</div>
+    </div>
+    <a class="zurueck" href="#start">← zur Übersicht</a>
+  </div>
+
+  <!-- ============ STATION 3 ============ -->
+  <div class="seite" id="station3">
+    <h1>Station 3 · Zeitzonen</h1>
+    <div class="sub">Tabellen lesen &amp; Informationen verknüpfen</div>
+    <div class="hinweis">📄 Lest zuerst Text und Tabelle auf dem Arbeitsblatt zu Station 3.</div>
+
+    <div class="frage"><div class="ftext">a) In wie vielen verschiedenen Zeitzonen wird bei der WM 2026 gespielt?</div>
+      <div class="optreihe" id="s3-a"><div class="opt" data-v="2">2</div><div class="opt" data-v="3">3</div><div class="opt" data-v="4">4</div><div class="opt" data-v="6">6</div></div></div>
+    <div class="frage"><div class="ftext">b) In welchen zwei Spielorten ist der Zeitunterschied zu Deutschland am größten?</div>
+      <div class="optreihe" id="s3-b" data-multi="1"><div class="opt" data-v="ny">New York</div><div class="opt" data-v="mx">Mexiko-Stadt</div><div class="opt" data-v="la">Los Angeles</div><div class="opt" data-v="va">Vancouver</div></div></div>
+    <div class="frage"><div class="ftext">c) In Deutschland ist es 20:00 Uhr. Wie spät ist es in Mexiko-Stadt?</div>
+      <div class="optreihe" id="s3-c"><div class="opt" data-v="4">4:00 Uhr</div><div class="opt" data-v="12">12:00 Uhr</div><div class="opt" data-v="14">14:00 Uhr</div><div class="opt" data-v="28">28:00 Uhr</div></div></div>
+    <div class="frage"><div class="ftext">🔑 <b>Schlüsselfrage:</b> Das Finale wird in der Nähe von New York um <b>15:00 Uhr Ortszeit</b> angepfiffen. Wie spät ist es dann in Deutschland?</div>
+      <div class="optreihe" id="s3-d"><div class="opt" data-v="9">9:00 Uhr</div><div class="opt" data-v="15">15:00 Uhr</div><div class="opt" data-v="21">21:00 Uhr</div><div class="opt" data-v="23">23:00 Uhr</div></div></div>
+
+    <button class="check" onclick="pruefeS3()">✔ ANTWORTEN PRÜFEN</button>
+    <div class="meldung" id="s3-meldung"></div>
+    <div class="ziffer-panel" id="s3-ziffer">
+      <div class="zt">⭐ Alles richtig! Bildet nun die <b>Quersumme</b> der deutschen Anstoßzeit (addiert die beiden Ziffern der Stundenzahl) – das ist eure dritte Code-Ziffer:</div>
+      <div class="zz" id="s3-zz"></div>
+      <div class="zh">Tragt sie auf der Codeknacker-Karte ein (Feld „Station 3“).</div>
+    </div>
+    <a class="zurueck" href="#start">← zur Übersicht</a>
+  </div>
+
+  <!-- ============ STATION 4 ============ -->
+  <div class="seite" id="station4">
+    <h1>Station 4 · Turnier der Superlative</h1>
+    <div class="sub">Zahlen im Text finden &amp; kritisch lesen</div>
+    <div class="hinweis">📄 Lest zuerst den Text auf dem Arbeitsblatt zu Station 4. Alle Zahlen stehen im Text!</div>
+
+    <div class="frage"><div class="ftext">a) In wie vielen Ländern findet die WM statt?</div>
+      <div class="optreihe" id="s4-a"><div class="opt" data-v="2">2</div><div class="opt" data-v="3">3</div><div class="opt" data-v="4">4</div></div></div>
+    <div class="frage"><div class="ftext">b) In wie vielen Städten wird gespielt?</div>
+      <div class="optreihe" id="s4-b"><div class="opt" data-v="12">12</div><div class="opt" data-v="16">16</div><div class="opt" data-v="26">26</div></div></div>
+    <div class="frage"><div class="ftext">c) Wie viele Mannschaften nehmen teil?</div>
+      <div class="optreihe" id="s4-c"><div class="opt" data-v="32">32</div><div class="opt" data-v="44">44</div><div class="opt" data-v="48">48</div></div></div>
+    <div class="frage"><div class="ftext">d) Was kritisieren Umweltverbände an der WM 2026?</div>
+      <div class="optreihe" id="s4-d">
+        <div class="opt" data-v="1" style="min-width:100%">Es mussten zu viele neue Stadien gebaut werden.</div>
+        <div class="opt" data-v="2" style="min-width:100%">Die vielen Flüge verursachen klimaschädliche Treibhausgase.</div>
+        <div class="opt" data-v="3" style="min-width:100%">Die Eintrittskarten sind zu teuer.</div>
+      </div></div>
+
+    <button class="check" onclick="pruefeS4()">✔ ANTWORTEN PRÜFEN</button>
+    <div class="meldung" id="s4-meldung"></div>
+    <div class="ziffer-panel" id="s4-ziffer">
+      <div class="zt">⭐ Stark! Addiert die drei Zahlen aus a), b) und c). Die <b>letzte Ziffer</b> (Einerstelle) der Summe ist eure vierte Code-Ziffer:</div>
+      <div class="zz" id="s4-zz"></div>
+      <div class="zh">✏️ Schreibt jetzt noch auf euer Arbeitsblatt: je ein Argument der Kritiker und der Veranstalter – mit eigenen Worten! Dann ab zum Tresor. 🔓</div>
+    </div>
+    <a class="zurueck" href="#start">← zur Übersicht</a>
+  </div>
+
+  <!-- ============ TRESOR ============ -->
+  <div class="seite" id="tresor" style="text-align:center">
+    <div id="eingabe">
+      <div style="font-size:54px" id="schloss">🔒</div>
+      <h1 style="text-align:center">DER TRESOR</h1>
+      <div class="sub" style="text-align:center">Gebt den 4-stelligen Geheimcode ein,<br>den ihr an den Stationen gefunden habt.</div>
+      <div class="felder">
+        <input type="tel" maxlength="1" inputmode="numeric" id="t1" autocomplete="off">
+        <input type="tel" maxlength="1" inputmode="numeric" id="t2" autocomplete="off">
+        <input type="tel" maxlength="1" inputmode="numeric" id="t3" autocomplete="off">
+        <input type="tel" maxlength="1" inputmode="numeric" id="t4" autocomplete="off">
+      </div>
+      <div class="labels"><span>Station 1</span><span>Station 2</span><span>Station 3</span><span>Station 4</span></div>
+      <button class="check" onclick="pruefeTresor()">🗝️ TRESOR ÖFFNEN</button>
+      <div class="meldung" id="t-meldung"></div>
+      <div class="meldung" id="t-versuche" style="color:#7d93ab; font-size:12px; min-height:0"></div>
+    </div>
+    <div id="erfolg">
+      <div class="gross">🔓</div>
+      <h2>TRESOR GEÖFFNET!</h2>
+      <p><b>Glückwunsch, Agentinnen und Agenten!</b><br>
+      Ihr habt alle Rätsel geknackt: Ihr wisst jetzt, in welchen drei Ländern gespielt wird, welche Sprachen dort gesprochen werden, warum das Finale bei uns erst am Abend läuft – und warum man auch bei einem Fußballfest kritische Fragen stellen darf.</p>
+      <p>Die Finaltickets sind gerettet. Mission erfüllt! 🎉</p>
+      <div class="ticket">🎟️ FINALE · 19. JULI 2026 · EINTRITT: TEAM __________</div>
+    </div>
+    <a class="zurueck" href="#start">← zur Übersicht</a>
+  </div>
+
+  <!-- ============ QR-LEHRKRAFTMODUS ============ -->
+  <div class="seite" id="qr">
+    <h1>QR-Codes für diese Seite</h1>
+    <div class="sub">Lehrkraft-Modus</div>
+    <p class="no-print">Die Codes unten führen direkt zu den Stationen dieser Seite – unter genau der Adresse, unter der Sie sie gerade geöffnet haben (<span id="qr-url" style="color:#ffd75e; word-break:break-all"></span>). Einfach diese Seite drucken (Strg/Cmd + P), ausschneiden und an den Stationen auslegen.</p>
+    <div class="hinweis no-print">⚠️ Wichtig: Öffnen Sie diese Seite über die <b>hochgeladene Internet-Adresse</b> (nicht als lokale Datei), damit die QR-Codes für die Tablets funktionieren.</div>
+    <div id="qr-grid"></div>
+    <button class="check no-print" style="margin-top:18px" onclick="window.print()">🖨️ DRUCKEN</button>
+    <a class="zurueck no-print" href="#start">← zur Übersicht</a>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Navigation über URL-Hash ---------- */
+  var seiten = ['start','station1','station2','station3','station4','tresor','qr'];
+  function zeigeSeite(){
+    var h = location.hash.replace('#','') || 'start';
+    if (seiten.indexOf(h) < 0) h = 'start';
+    seiten.forEach(function(id){ document.getElementById(id).className = 'seite' + (id === h ? ' aktiv' : ''); });
+    if (h === 'qr') baueQR();
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange', zeigeSeite);
+
+  /* ---------- Hilfen ---------- */
+  function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function meldeFehler(id, txt){
+    var m = document.getElementById(id);
+    m.className = 'meldung'; m.textContent = txt;
+    shake(m.closest('.panel'));
+  }
+  function zeigeZiffer(prefix, ziffer){
+    document.getElementById(prefix+'-meldung').textContent = '';
+    document.getElementById(prefix+'-zz').textContent = ziffer;
+    document.getElementById(prefix+'-ziffer').classList.add('zeigen');
+  }
+
+  /* Antwort-Buttons (Single- und Multi-Select) */
+  document.querySelectorAll('.optreihe').forEach(function(reihe){
+    var multi = reihe.getAttribute('data-multi') === '1';
+    reihe.querySelectorAll('.opt').forEach(function(o){
+      o.addEventListener('click', function(){
+        if (multi) { o.classList.toggle('aktiv'); }
+        else {
+          reihe.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('aktiv'); });
+          o.classList.add('aktiv');
+        }
+      });
+    });
+  });
+  function gewaehlt(id){
+    return Array.prototype.map.call(
+      document.querySelectorAll('#'+id+' .opt.aktiv'),
+      function(o){ return o.getAttribute('data-v'); }
+    );
+  }
+
+  /* ---------- Station 1: Richtig/Falsch ---------- */
+  var s1Aussagen = [
+    'Die WM 2026 findet zum ersten Mal in drei Ländern gleichzeitig statt. (A)',
+    'Das Eröffnungsspiel wurde in New York ausgetragen. (B)',
+    'Zum ersten Mal nehmen 48 Mannschaften an einer WM teil. (A)',
+    'In Mexiko leben rund 13 Millionen Menschen. (B)',
+    'Das Finale findet am 19. Juli 2026 in der Nähe von New York statt. (C)',
+    'Die Hauptstadt der USA ist Washington, D.C. (C)',
+    'Kanada ist das flächenmäßig zweitgrößte Land der Erde. (D)',
+    'Die Hauptstadt Kanadas ist Toronto. (D)'
+  ];
+  var wrap = document.getElementById('s1-fragen');
+  s1Aussagen.forEach(function(a, i){
+    var d = document.createElement('div');
+    d.className = 'frage';
+    d.innerHTML = '<div class="ftext">' + (i+1) + '. ' + a + '</div>' +
+      '<div class="optreihe" id="s1-f'+i+'"><div class="opt" data-v="1">RICHTIG</div><div class="opt" data-v="0">FALSCH</div></div>';
+    wrap.appendChild(d);
+    d.querySelectorAll('.opt').forEach(function(o){
+      o.addEventListener('click', function(){
+        d.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('aktiv'); });
+        o.classList.add('aktiv');
+      });
+    });
+  });
+  window.pruefeS1 = function(){
+    var bits = '';
+    for (var i = 0; i < 8; i++) {
+      var g = gewaehlt('s1-f'+i);
+      if (!g.length) { meldeFehler('s1-meldung','Bitte alle 8 Aussagen beantworten!'); return; }
+      bits += g[0];
+    }
+    var n = parseInt(bits, 2);
+    if (n * 3 + 5 === 527) {                            // Lösungsmuster verschlüsselt
+      zeigeZiffer('s1', bits.split('1').length - 1);    // = Anzahl richtiger Aussagen
+    } else {
+      meldeFehler('s1-meldung','Mindestens eine Antwort stimmt nicht. Lest die Abschnitte noch einmal genau – Vorsicht bei Städten und Zahlen!');
+      document.getElementById('s1-ziffer').classList.remove('zeigen');
+    }
+  };
+
+  /* ---------- Station 2: Zuordnung + Geheimwort ---------- */
+  window.pruefeS2 = function(){
+    var a = document.getElementById('s2-a').value,
+        b = document.getElementById('s2-b').value,
+        c = document.getElementById('s2-c').value,
+        w = document.getElementById('s2-wort').value.trim().toUpperCase();
+    if (!a || !b || !c || !w) { meldeFehler('s2-meldung','Bitte alle drei Länder zuordnen und das Geheimwort eintippen!'); return; }
+    var zuordnungOk = (a + b + c === '312');
+    var summe = 0;
+    for (var i = 0; i < w.length; i++) summe += w.charCodeAt(i);
+    var wortOk = (summe === 599 && w.length === 8);   // Lösungswort verschlüsselt
+    if (zuordnungOk && wortOk) {
+      zeigeZiffer('s2', w.length);
+    } else if (!zuordnungOk && wortOk) {
+      meldeFehler('s2-meldung','Das Geheimwort stimmt – aber die Länder-Zuordnung noch nicht. Lest den Text noch einmal!');
+    } else if (zuordnungOk && !wortOk) {
+      meldeFehler('s2-meldung','Die Zuordnung stimmt – aber das Geheimwort noch nicht. Prüft jedes Symbol einzeln mit der Tabelle!');
+    } else {
+      meldeFehler('s2-meldung','Da stimmt noch beides nicht ganz. Zurück zum Text und zur Schlüssel-Tabelle!');
+    }
+  };
+
+  /* ---------- Station 3: Zeitzonen ---------- */
+  window.pruefeS3 = function(){
+    var a = gewaehlt('s3-a'), b = gewaehlt('s3-b').sort().join(','), c = gewaehlt('s3-c'), d = gewaehlt('s3-d');
+    if (!a.length || !b || !c.length || !d.length) { meldeFehler('s3-meldung','Bitte alle vier Fragen beantworten (bei b) zwei Orte antippen)!'); return; }
+    var ok = (a[0] === '4') && (b === 'la,va') && (c[0] === '12') && (d[0] === '21');
+    if (ok) {
+      zeigeZiffer('s3', 2 + 1);   // Quersumme von 21
+    } else {
+      meldeFehler('s3-meldung','Mindestens eine Antwort stimmt nicht. Tipp: Minus in der Tabelle heißt, dort ist es FRÜHER als bei uns.');
+      document.getElementById('s3-ziffer').classList.remove('zeigen');
+    }
+  };
+
+  /* ---------- Station 4: Superlative ---------- */
+  window.pruefeS4 = function(){
+    var a = gewaehlt('s4-a'), b = gewaehlt('s4-b'), c = gewaehlt('s4-c'), d = gewaehlt('s4-d');
+    if (!a.length || !b.length || !c.length || !d.length) { meldeFehler('s4-meldung','Bitte alle vier Fragen beantworten!'); return; }
+    var summe = parseInt(a[0]) + parseInt(b[0]) + parseInt(c[0]);
+    if (summe * 4 - 1 === 267 && d[0] === '2') {   // 3 + 16 + 48, verschlüsselt geprüft
+      zeigeZiffer('s4', summe % 10);
+    } else {
+      meldeFehler('s4-meldung','Mindestens eine Antwort stimmt nicht. Alle Zahlen und die Kritik der Umweltverbände stehen wörtlich im Text!');
+      document.getElementById('s4-ziffer').classList.remove('zeigen');
+    }
+  };
+
+  /* ---------- Tresor ---------- */
+  var tIn = ['t1','t2','t3','t4'].map(function(id){ return document.getElementById(id); });
+  var fehl = 0;
+  tIn.forEach(function(inp, i){
+    inp.addEventListener('input', function(){
+      inp.value = inp.value.replace(/[^0-9]/g,'').slice(-1);
+      if (inp.value && i < 3) tIn[i+1].focus();
+    });
+    inp.addEventListener('keydown', function(e){
+      if (e.key === 'Backspace' && !inp.value && i > 0) tIn[i-1].focus();
+      if (e.key === 'Enter') pruefeTresor();
+    });
+  });
+  window.pruefeTresor = function(){
+    var v = tIn.map(function(x){ return x.value; });
+    if (v.some(function(x){ return x === ''; })) { document.getElementById('t-meldung').textContent = 'Bitte alle vier Ziffern eingeben!'; return; }
+    var n = parseInt(v.join(''), 10);
+    if (n * 7 + 11 === 40870) {                    // Geheimcode verschlüsselt
+      document.getElementById('eingabe').style.display = 'none';
+      document.getElementById('erfolg').className = 'zeigen';
+      var teile = ['🎉','⚽','🎊','⭐','🏆'];
+      for (var i = 0; i < 60; i++) {
+        var s = document.createElement('span');
+        s.className = 'konfetti';
+        s.textContent = teile[Math.floor(Math.random()*teile.length)];
+        s.style.left = Math.random()*100 + 'vw';
+        s.style.animationDuration = (2.5 + Math.random()*2.5) + 's';
+        s.style.animationDelay = (Math.random()*1.2) + 's';
+        document.body.appendChild(s);
+      }
+    } else {
+      fehl++;
+      document.getElementById('t-meldung').innerHTML = 'FALSCHER CODE! Mindestens eine Ziffer stimmt nicht.<br>Prüft eure Stationen noch einmal.';
+      document.getElementById('t-versuche').textContent = 'Fehlversuche: ' + fehl;
+      shake(document.querySelector('.panel'));
+      tIn.forEach(function(x){ x.value = ''; });
+      tIn[0].focus();
+    }
+  };
+
+  /* ---------- QR-Lehrkraftmodus ---------- */
+  var qrGebaut = false;
+  function baueQR(){
+    if (qrGebaut) return;
+    var basis = location.href.split('#')[0];
+    document.getElementById('qr-url').textContent = basis;
+    var ziele = [
+      ['Station 1 · Aufgaben', '#station1'],
+      ['Station 2 · Aufgaben', '#station2'],
+      ['Station 3 · Aufgaben', '#station3'],
+      ['Station 4 · Aufgaben', '#station4'],
+      ['🔓 Der Tresor', '#tresor']
+    ];
+    var grid = document.getElementById('qr-grid');
+    if (typeof QRCode === 'undefined') {
+      grid.innerHTML = '<p style="color:#ff8d8d">QR-Bibliothek konnte nicht geladen werden – bitte Internetverbindung prüfen und Seite neu laden.</p>';
+      return;
+    }
+    ziele.forEach(function(z){
+      var card = document.createElement('div');
+      card.className = 'qr-card';
+      card.innerHTML = '<div class="qrl">' + z[0] + '</div>';
+      var holder = document.createElement('div');
+      card.appendChild(holder);
+      grid.appendChild(card);
+      new QRCode(holder, { text: basis + z[1], width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+    });
+    qrGebaut = true;
+  }
+
+  zeigeSeite();
+})();
+</script>
+</body>
+</html>
